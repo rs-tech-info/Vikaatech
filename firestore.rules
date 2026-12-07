@@ -1,0 +1,84 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    function plans() { return get(/databases/$(database)/documents/config/plans).data; }
+    function biz(slug) { return get(/databases/$(database)/documents/businesses/$(slug)).data; }
+
+    match /admins/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+    match /config/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /auditLogs/{id} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() && request.resource.data.adminUid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // Customer orders (sirf Business plan: orders=true)
+    match /businesses/{slug}/orders/{oid} {
+      allow create: if biz(slug).status == 'active'
+                    && plans()[biz(slug).plan].orders == true
+                    && request.resource.data.keys().hasOnly(['items','total','name','phone','address','note','status','createdAt'])
+                    && request.resource.data.status == 'new'
+                    && request.resource.data.items.size() > 0 && request.resource.data.items.size() <= 20
+                    && request.resource.data.name.size() <= 60
+                    && request.resource.data.phone.size() <= 15
+                    && request.resource.data.address.size() <= 200;
+      // Customer apna order ID (random, unguessable) se single order dekh sakta hai; list sirf owner/admin
+      allow get: if true;
+      allow list: if request.auth != null && (biz(slug).ownerUid == request.auth.uid || isAdmin());
+      allow update: if request.auth != null && biz(slug).ownerUid == request.auth.uid
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','eta'])
+                    && request.resource.data.get('eta','') is string
+                    && request.resource.data.get('eta','').size() <= 60;
+      allow delete: if false;
+    }
+    // Admin: saare orders (collection group)
+    match /{path=**}/orders/{oid} {
+      allow read: if isAdmin();
+    }
+
+    match /businesses/{slug} {
+      function P() { return plans()[resource.data.plan]; }
+
+      allow read: if resource.data.status == 'active'
+                  || (request.auth != null && resource.data.ownerUid == request.auth.uid)
+                  || isAdmin();
+
+      allow create: if request.auth != null
+                    && request.resource.data.ownerUid == request.auth.uid
+                    && request.resource.data.status == 'active'
+                    && request.resource.data.plan == 'basic'
+                    && request.resource.data.visits == 0
+                    && request.resource.data.products.size() == 0
+                    && request.resource.data.links.size() <= 10
+                    && slug.matches('^[a-z0-9-]{3,40}$')
+                    && request.resource.data.name is string
+                    && request.resource.data.name.size() <= 80;
+
+      // Owner: plan limits rules me enforce hoti hain
+      allow update: if request.auth != null && resource.data.ownerUid == request.auth.uid
+                    && !request.resource.data.diff(resource.data).affectedKeys()
+                         .hasAny(['ownerUid','status','plan','expiresAt','visits','nfcVisits','qrVisits','createdAt'])
+                    && request.resource.data.links.size() <= P().links
+                    && request.resource.data.products.size() <= P().products
+                    && (P().upi == true || request.resource.data.get('upi','') == '');
+
+      // Public visitor: sirf visits +1
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['visits','nfcVisits','qrVisits'])
+                    && request.resource.data.visits == resource.data.visits + 1;
+
+      allow update: if isAdmin() && request.resource.data.ownerUid == resource.data.ownerUid;
+      allow delete: if isAdmin();
+    }
+  }
+}
