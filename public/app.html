@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1e3a8a">
+<title>VikaaTech – Smart Business Solutions</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{--b:#1d4ed8;--bd:#1e3a8a;--o:#f97316;--bg:#eef2f9;--c:#fff;--t:#0f172a;--m:#64748b;--l:#e2e8f0;--sh:0 4px 18px rgba(30,58,138,.10)}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1220;--c:#131c2e;--t:#e8eefc;--m:#94a3b8;--l:#26324a;--sh:none}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--t)}
+.w{max-width:680px;margin:0 auto;padding:14px}
+.card{background:var(--c);border:1px solid var(--l);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:var(--sh)}
+h1{margin:0;font-size:24px}h2{font-size:17px;margin:0 0 10px}
+input,select,textarea{width:100%;padding:11px;margin:4px 0 10px;border:1px solid var(--l);border-radius:10px;background:var(--bg);color:var(--t);font:inherit}
+label{font-size:13px;color:var(--m)}
+button,.btn{background:var(--b);color:#fff;border:0;padding:11px 16px;border-radius:12px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+.o{background:var(--o)}.g{background:var(--l);color:var(--t)}.r{background:#dc2626}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+.top{background:linear-gradient(135deg,var(--bd),var(--b));color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+.top b span{color:#fdba74}.top button{flex:none;padding:7px 12px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:4px}.tabs button{flex:none;padding:9px 14px}
+.msg{padding:10px;border-radius:10px;background:#fee2e2;color:#991b1b;margin-bottom:10px;display:none}.msg.ok{background:#dcfce7;color:#166534}
+.small{font-size:13px;color:var(--m)}
+.link{display:flex;gap:6px;align-items:center;margin-bottom:6px}.link>*{margin:0}.link button{flex:none;padding:8px 10px}
+.prev{width:80px;height:80px;border-radius:12px;background:var(--l) center/cover;margin-bottom:8px}
+.pi{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--l)}.pi .prev{width:52px;height:52px;margin:0;flex:none}.pi div{flex:1}
+#qr,#upq{display:flex;justify-content:center;padding:10px;background:#fff;border-radius:12px;width:fit-content;margin:8px auto}
+/* ===== Pro dashboard ===== */
+.dash .top{padding:12px 16px;gap:10px;box-shadow:0 2px 12px rgba(0,0,0,.18)}.dash .top .nm{font-weight:700;font-size:15px;line-height:1.25;min-width:0;flex:1}.dash .top .nm small{display:block;opacity:.75;font-weight:500;font-size:12px}
+.dash .top .btn,.dash .top button{flex:none;padding:7px 12px;font-size:13px;background:rgba(255,255,255,.16);color:#fff}
+.dash .w{max-width:760px;padding:16px 14px 150px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:14px}
+.st{background:var(--c);border:1px solid var(--l);border-radius:14px;padding:12px 14px;box-shadow:var(--sh)}.st small{display:block;color:var(--m);font-size:12px;margin-bottom:2px}.st b{font-size:17px}
+.dash h2{font-size:18px;margin-bottom:12px}.dash .card{border-radius:16px;padding:18px}
+.dash input:focus,.dash select:focus,.dash textarea:focus{outline:2px solid var(--b);border-color:transparent}.dash button:active{transform:scale(.98)}
+.sn{position:fixed;left:0;right:0;bottom:0;z-index:9;display:flex;background:var(--c);border-top:1px solid var(--l);overflow-x:auto;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.sn button{flex:1 0 62px;background:none;color:var(--m);border-radius:10px;padding:6px 4px;font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px}.sn button i{font-style:normal;font-size:20px}.sn button.act{color:var(--b);background:rgba(29,78,216,.12)}
+.dash #sv{position:fixed;left:14px;right:14px;bottom:76px;z-index:8;width:auto;max-width:732px;margin:0 auto;box-shadow:0 8px 22px rgba(0,0,0,.28)}
+@media(min-width:900px){.sn{top:56px;right:auto;bottom:0;width:210px;flex-direction:column;border-top:0;border-right:1px solid var(--l);padding:14px 10px}.sn button{flex:none;flex-direction:row;font-size:14px;gap:10px;padding:11px 12px;justify-content:flex-start}.dash .w{margin-left:240px;max-width:820px;padding-bottom:100px}.dash #sv{left:250px;right:30px;bottom:20px;max-width:780px}}
+/* public */
+.cover{height:170px;background:linear-gradient(135deg,var(--bd),var(--b) 55%,var(--o)) center/cover}
+.pb{max-width:480px;margin:0 auto;padding:0 14px 30px;text-align:center}
+.logo{width:100px;height:100px;border-radius:50%;border:4px solid var(--c);background:var(--c) center/cover;margin:-50px auto 8px;box-shadow:var(--sh)}
+.badge{display:inline-block;font-size:12px;padding:3px 10px;border-radius:99px;font-weight:700}.on{background:#dcfce7;color:#166534}.off{background:#fee2e2;color:#991b1b}
+.acts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}
+.lb{display:flex;align-items:center;gap:12px;background:var(--c);border:1px solid var(--l);border-radius:14px;padding:13px 16px;margin-bottom:9px;color:var(--t);text-decoration:none;font-weight:600;box-shadow:var(--sh);text-align:left}.lb i{font-style:normal;font-size:20px}
+.pg{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;text-align:left}
+.pc{background:var(--c);border:1px solid var(--l);border-radius:14px;overflow:hidden;box-shadow:var(--sh)}.pc .im{height:110px;background:var(--l) center/cover}.pc div{padding:8px 10px}.pc b{display:block;font-size:14px}.pc em small{font-weight:500;color:var(--m);font-size:11px}.pc em{color:var(--o);font-style:normal;font-weight:700}.pc p{margin:2px 0 0;font-size:12px;color:var(--m)}
+.pc img{width:100%;height:120px;object-fit:cover;display:block;background:var(--l)}.qb{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:6px}.qb button{padding:4px 12px;border-radius:8px}
+#cb{position:fixed;left:0;right:0;bottom:0;background:var(--bd);color:#fff;padding:12px 16px;display:none;justify-content:space-between;align-items:center;z-index:9}
+#co{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;display:none;align-items:flex-end;justify-content:center}#co>div{background:var(--c);width:100%;max-width:480px;border-radius:18px 18px 0 0;padding:16px;max-height:90vh;overflow:auto;text-align:left}
+.oc{border:1px solid var(--l);border-radius:12px;padding:10px;margin-bottom:10px}.oc .row button{padding:8px;font-size:13px}.pt{width:100%;border-collapse:collapse;font-size:13px}.pt td,.pt th{border-bottom:1px solid var(--l);padding:6px;text-align:left}
+.tb2{position:sticky;top:0;z-index:8;display:flex;background:var(--c);border-bottom:1px solid var(--l);box-shadow:var(--sh)}.tb2 button{flex:1;background:none;color:var(--m);border-radius:0;padding:14px 8px;border-bottom:3px solid transparent}.tb2 button.act{color:var(--b);border-bottom-color:var(--o)}
+.sl{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;margin:0 -4px;-webkit-overflow-scrolling:touch}.sl .pc{flex:none;width:150px;scroll-snap-align:start}
+.hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.hd h2{margin:0}.hd button{padding:6px 12px;font-size:13px}
+@media(min-width:700px){.pb{max-width:560px}.pg{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,signInWithPopup,GoogleAuthProvider,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut,reauthenticateWithPopup,linkWithPopup} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,getDoc,setDoc,updateDoc,increment,query,collection,where,limit,getDocs,serverTimestamp,addDoc,onSnapshot,orderBy} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// ====== 1) APNA FIREBASE CONFIG YAHAN PASTE KARO ======
+const firebaseConfig={apiKey:"AIzaSyD8G0mZYv76GbtJUth_bS_sL2h7Wza098U",authDomain:"vikaatech-7a6c8.firebaseapp.com",projectId:"vikaatech-7a6c8",storageBucket:"vikaatech-7a6c8.firebasestorage.app",messagingSenderId:"893622934173",appId:"1:893622934173:web:d83be7ba30ca7e47c3d274"};
+const BASE_URL=location.origin; // production me "https://vikaatech.in"
+// =======================================================
+
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+const $=s=>document.querySelector(s),root=$("#app");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl=u=>/^(https?:\/\/|tel:|mailto:)/i.test(u||"")?u:"#";
+const safeImg=u=>/^(https?:\/\/|data:image\/(jpeg|png|webp);base64,)/i.test(u||"")?u:"";
+const bg=u=>safeImg(u)?`background-image:url('${esc(safeImg(u))}')`:"";
+const slugify=s=>s.toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40);
+const CATS=["Retail Shop","Restaurant / Sweet Shop","Clinic","Salon","Gym","Coaching Centre","Hotel","School","Service Provider","Other"];
+const ICON={"Google Review":"⭐","WhatsApp":"💬","Instagram":"📸","Facebook":"👍","YouTube":"▶️","Website":"🌐","Google Maps":"📍","Phone Call":"📞","Email":"✉️","UPI Payment":"💳","Product Catalogue":"🛍️","Menu":"📖","Online Order":"🛒","Other":"🔗"};
+const LTYPES=Object.keys(ICON),SUPPORT_WA="";/* apna WhatsApp number 91XXXXXXXXXX */
+const canU=(PL,k)=>{const p=PL[k]||{};return p.units===undefined?k==="business":!!p.units};
+const UN={pc:{s:1,m:20,l:"pc"},kg:{s:.25,m:20,l:"kg"},g:{s:50,m:5000,l:"g"}},UL=p=>(UN[p.u]||UN.pc).l,IQ=i=>i.u?i.q+" "+i.u:"× "+i.q;
+const PDEF={basic:{name:"Basic Card",price:1500,years:1,links:2,products:0,upi:false,orders:false},premium:{name:"Premium",price:2500,years:1,links:5,products:2,upi:true,orders:true},business:{name:"Business",price:4000,years:3,links:10,products:10,upi:true,orders:true,units:true}};
+const getPlans=async()=>{try{const s=await getDoc(doc(db,"config","plans"));return s.exists()?{basic:PDEF.basic,...s.data()}:PDEF}catch(e){return PDEF}};
+const pk=(b,PL)=>PL[b.plan]?b.plan:"basic";
+let gTok=null;const loadJs=u=>new Promise((o,n)=>{const e=document.createElement("script");e.src=u;e.onload=o;e.onerror=n;document.head.appendChild(e)});
+let drvOn=false,gFolder=null;
+async function driveConnect(){ // token sirf memory me (~1 ghanta chalta hai)
+  const p=new GoogleAuthProvider();p.addScope("https://www.googleapis.com/auth/drive.file");
+  const u=auth.currentUser,has=u.providerData.some(i=>i.providerId==="google.com");
+  let r;try{r=await(has?reauthenticateWithPopup:linkWithPopup)(u,p)}catch(e){throw new Error("Drive ke liye Google login zaroori hai ("+(e.code||"error")+")")}
+  gTok=GoogleAuthProvider.credentialFromResult(r).accessToken;gFolder=null;return gTok}
+async function driveSave(blob,name,w){ // owner ke Drive me "VikaaTech Photos" folder me upload
+  const H={Authorization:"Bearer "+gTok},J={...H,"Content-Type":"application/json"},ck=r=>{if(!r.ok)throw new Error("Drive "+r.status);return r};
+  if(!gFolder){
+    const q=encodeURIComponent("name='VikaaTech Photos' and mimeType='application/vnd.google-apps.folder' and trashed=false");
+    const j=await ck(await fetch("https://www.googleapis.com/drive/v3/files?q="+q+"&fields=files(id)",{headers:H})).json();
+    gFolder=j.files&&j.files[0]?j.files[0].id:(await ck(await fetch("https://www.googleapis.com/drive/v3/files",{method:"POST",headers:J,body:JSON.stringify({name:"VikaaTech Photos",mimeType:"application/vnd.google-apps.folder"})})).json()).id;
+  }
+  const bd="vkb"+Date.now(),body=new Blob(["--"+bd+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify({name,parents:[gFolder]})+"\r\n--"+bd+"\r\nContent-Type: "+blob.type+"\r\n\r\n",blob,"\r\n--"+bd+"--"]);
+  const id=(await ck(await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id",{method:"POST",headers:{...H,"Content-Type":"multipart/related; boundary="+bd},body})).json()).id;
+  await ck(await fetch("https://www.googleapis.com/drive/v3/files/"+id+"/permissions",{method:"POST",headers:J,body:JSON.stringify({role:"reader",type:"anyone"})}));
+  return "https://lh3.googleusercontent.com/d/"+id+"=w"+w}
+async function savePhoto(f,mx,q,cr){ // Drive on ho to Drive me, warna (ya fail ho to) chhoti photo Firebase me
+  if(drvOn&&gTok){
+    try{const w=Math.min(1600,Math.max(mx*2,900)),bl=await(await fetch(await shrink(f,w,.85,cr))).blob();
+      return await driveSave(bl,"vikaatech-"+Date.now()+(bl.type==="image/webp"?".webp":".jpg"),w)}
+    catch(e){if(/40[13]/.test(e.message)){gTok=null;drvOn=false}msg("Drive me save nahi hua ("+e.message+"). Photo Firebase me rakhi gayi."+(drvOn?"":" Dobara Drive tick karo."))}
+  }
+  return shrink(f,mx,q,cr)}
+async function driveImg(){ // Google Drive Picker (drive.file scope, token sirf memory me)
+  await driveConnect();
+  if(!window.gapi)await loadJs("https://apis.google.com/js/api.js");
+  await new Promise(o=>gapi.load("picker",o));
+  const id=await new Promise(o=>new google.picker.PickerBuilder().addView(new google.picker.DocsView(google.picker.ViewId.DOCS_IMAGES)).setOAuthToken(gTok).setDeveloperKey(firebaseConfig.apiKey).setAppId(firebaseConfig.messagingSenderId).setCallback(d=>{if(d.action==="picked")o(d.docs[0].id);else if(d.action==="cancel")o(null)}).build().setVisible(true));
+  if(!id)return null;const x=await fetch("https://www.googleapis.com/drive/v3/files/"+id+"?alt=media",{headers:{Authorization:"Bearer "+gTok}});
+  if(!x.ok)throw new Error("Drive file read nahi hui (Drive API enable hai?)");return await x.blob();
+}
+const msg=(t,ok)=>{const m=$("#msg");if(m){m.textContent=t;m.className="msg"+(ok?" ok":"");m.style.display="block";scrollTo(0,0)}};
+const shrink=(f,max,q,cr)=>new Promise(r=>{const i=new Image();i.onload=()=>{let sx=0,sy=0,sw=i.width,sh=i.height;if(cr==="sq"){const m=Math.min(sw,sh);sx=(sw-m)/2;sy=(sh-m)/2;sw=sh=m}else if(cr==="wd"){const h=Math.min(sh,sw*3/4);sy=(sh-h)/2;sh=h}
+const k=Math.min(1,max/Math.max(sw,sh)),c=document.createElement("canvas");c.width=Math.round(sw*k);c.height=Math.round(sh*k);c.getContext("2d").drawImage(i,sx,sy,sw,sh,0,0,c.width,c.height);
+let u=c.toDataURL("image/webp",q);if(!u.startsWith("data:image/webp"))u=c.toDataURL("image/jpeg",q);r(u)};i.src=URL.createObjectURL(f)});
+const isOpen=(a,z)=>{if(!a||!z)return null;const n=new Date(),m=n.getHours()*60+n.getMinutes(),p=s=>{const[h,i]=s.split(":");return +h*60+ +i},x=p(a),y=p(z);return x<=y?m>=x&&m<y:m>=x||m<y};
+const shopSlug=()=>{const m=location.pathname.match(/^\/shop\/([a-z0-9-]+)/);return m?m[1]:new URLSearchParams(location.search).get("shop")};
+
+// ---------- Public page ----------
+async function renderPublic(slug){
+  root.innerHTML='<div class="w">Loading…</div>';
+  let b;try{const s=await getDoc(doc(db,"businesses",slug));b=s.exists()?s.data():null}catch(e){b=null}
+  if(!b||b.status!=="active"){root.innerHTML='<div class="w"><div class="card"><h2>Page nahi mila</h2><p class="small">Ye business page available nahi hai.</p></div></div>';return}
+  const PL=await getPlans(),P=PL[pk(b,PL)],CU=canU(PL,pk(b,PL));
+  document.title=b.name+" – VikaaTech";
+  try{if(!sessionStorage.getItem("v_"+slug)){sessionStorage.setItem("v_"+slug,1);const s=new URLSearchParams(location.search).get("src"),u={visits:increment(1)};if(s==="nfc")u.nfcVisits=increment(1);if(s==="qr")u.qrVisits=increment(1);updateDoc(doc(db,"businesses",slug),u).catch(()=>{})}}catch(e){}
+  const links=(b.links||[]).filter(l=>l.enabled&&l.url).slice(0,P.links),pr=P.products?(b.products||[]).slice(0,P.products).map(p=>CU?p:{...p,u:"pc"}):[],url=BASE_URL+"/shop/"+slug,op=isOpen(b.open,b.close),upi=P.upi&&b.upi?b.upi:"",ord=!!P.orders&&pr.length>0;
+  const wa=b.whatsapp?"https://wa.me/"+b.whatsapp.replace(/\D/g,""):"",map=b.maps||(b.address?"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(b.address):"");
+  const pcard=(p,i)=>`<div class="pc">${safeImg(p.img)?`<img loading="lazy" decoding="async" alt="${esc(p.n)}" src="${esc(safeImg(p.img))}" style="object-fit:${p.cr==="org"?"contain":"cover"}">`:""}<div><b>${esc(p.n)}</b>${p.p?`<em>₹${esc(p.p)}<small> / ${UL(p)}</small></em>`:""}${p.d?`<p>${esc(p.d)}</p>`:""}${ord?`<div class="qb"><button class="g mn" data-i="${i}">−</button><b class="qv" data-i="${i}">0</b><button class="o pl" data-i="${i}">+</button></div>`:""}</div></div>`;
+  const tabbar=`<div class="tb2"><button class="act" data-v="vh">🏠 Home</button><button data-v="vs">🛍️ Shop (${pr.length})</button>${ord?`<button data-v="vo">📦 Mere Orders</button>`:""}</div>`;
+  const shopView=pr.length?`<div id="vs" style="display:none"><div class="hd"><h2>🛍️ ${esc(b.name)} – Shop</h2></div><p class="small" style="margin-top:0">${ord?"Items chuno, phir neeche \"Order karo\" dabao":"Hamare saare products & services"}</p><div class="pg">${pr.map(pcard).join("")}</div></div>`:"";
+  const ordView=ord?`<div id="vo" style="display:none"><div class="hd"><h2>📦 Mere Orders</h2></div><div id="ml" class="small">Loading…</div></div>`:"";
+  root.innerHTML=`${pr.length?tabbar:""}<div class="cover" style="${bg(b.banner)}"></div><div class="pb"><div id="vh"><div class="logo" style="${bg(b.logo)}"></div>
+  <h1>${esc(b.name)}</h1><div class="small">${esc(b.category)}${b.owner?" • "+esc(b.owner):""}</div>
+  ${op===null?"":`<p><span class="badge ${op?"on":"off"}">${op?"● Abhi Khula hai":"● Abhi Band hai"}</span></p>`}
+  <p>${esc(b.description)}</p>
+  <div class="acts">${b.mobile?`<a class="btn" href="tel:${esc(b.mobile)}">📞 Call</a>`:""}${wa?`<a class="btn o" href="${esc(wa)}">💬 WhatsApp</a>`:""}${map?`<a class="btn g" target="_blank" rel="noopener" href="${esc(map)}">🧭 Directions</a>`:""}<button class="g" id="vc">👤 Save Contact</button></div>
+  ${links.map(l=>`<a class="lb" target="_blank" rel="noopener" href="${esc(safeUrl(l.url))}"><i>${ICON[l.type]||"🔗"}</i>${esc(l.type)}</a>`).join("")}
+  ${pr.length?`<div class="card" style="margin-top:14px"><div class="hd"><h2>🛍️ ${ord?"Order karo":"Products & Services"}</h2><button class="o" data-v="vs">Shop →</button></div><div class="sl">${pr.slice(0,5).map((p,i)=>pcard(p,i)).join("")}</div>${pr.length>5?`<button class="g" data-v="vs" style="width:100%">Saare ${pr.length} products dekho →</button>`:""}</div>`:""}
+  ${upi?`<div class="card"><h2>💳 UPI se Pay karo</h2><div id="upq"></div><p class="small">${esc(upi)}</p><a class="btn o" href="upi://pay?pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent(b.name)}&cu=INR">Pay Now</a></div>`:""}
+  <div class="card" style="text-align:left"><h2>📍 Location & Hours</h2><p>${esc(b.address)}</p><p class="small">🕒 ${esc(b.open)} – ${esc(b.close)}</p></div>
+  </div>${shopView}${ordView}
+  <button class="o" id="sh" style="width:100%">Share this page</button><p class="small">Powered by <b>VikaaTech</b></p><div style="height:70px"></div></div>
+  <div id="cb"><span id="ct"></span><button class="o" id="go">Order karo →</button></div><div id="co"><div id="cc"></div></div>`;
+  if(upi)new QRCode($("#upq"),{text:`upi://pay?pa=${upi}&pn=${b.name}&cu=INR`,width:170,height:170});
+  $("#sh").onclick=()=>navigator.share?navigator.share({title:b.name,url}):navigator.clipboard.writeText(url).then(()=>alert("Link copy ho gaya"));
+  $("#vc").onclick=()=>{const v=`BEGIN:VCARD\nVERSION:3.0\nFN:${b.name}\nORG:${b.name}\nTEL;TYPE=CELL:${b.mobile||""}\nADR:;;${(b.address||"").replace(/[\n;]/g," ")};;;;\nURL:${url}\nEND:VCARD`;const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([v],{type:"text/vcard"}));a.download=slug+".vcf";a.click()};
+  const show=v=>{["vh","vs","vo"].forEach(k=>{const e=$("#"+k);if(e)e.style.display=k===v?"":"none"});document.querySelectorAll(".tb2 button").forEach(x=>x.classList.toggle("act",x.dataset.v===v));scrollTo(0,0)};
+  document.querySelectorAll("[data-v]").forEach(x=>x.onclick=()=>show(x.dataset.v));
+  if(!ord)return;
+  const K="ord_"+slug,ids=()=>{try{return JSON.parse(localStorage.getItem(K)||"[]")}catch(e){return[]}},odata={},watched=new Set();
+  const ST={new:"⏳ Order mil gaya – shop confirm karega",accepted:"✅ Shop ne order accept kiya",out:"🚚 Delivery ke liye nikal gaya",delivered:"📦 Deliver ho gaya",cancelled:"✖ Order cancel ho gaya"};
+  const fmt=t=>t&&t.toDate?t.toDate().toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"";
+  const paint=()=>{const el=$("#ml");if(!el)return;const l=ids().filter(i=>odata[i]);el.innerHTML=l.map(i=>{const o=odata[i],live=o.status!=="delivered"&&o.status!=="cancelled";return `<div class="oc"><b>#${i.slice(0,6)}</b> <span class="small">${fmt(o.createdAt)}</span><div style="margin:4px 0"><b>${ST[o.status]||esc(o.status)}</b></div>${live&&o.eta?`<div>🕒 Kab tak pahunchega: <b>${esc(o.eta)}</b></div>`:live&&o.status==="new"?'<div class="small">Pahunchne ka time shop accept karte hi yahan dikhega</div>':""}<div class="small">${(o.items||[]).map(x=>esc(x.n)+" "+IQ(x)).join(", ")}</div><b>₹${o.total}</b></div>`}).join("")||"Is phone se abhi koi order nahi diya gaya."};
+  const watch=id=>{if(watched.has(id))return;watched.add(id);onSnapshot(doc(db,"businesses",slug,"orders",id),s=>{if(s.exists())odata[id]=s.data();paint()},()=>{})};
+  ids().forEach(watch);paint();
+  const cart={},st=p=>UN[p.u]||UN.pc,rd=v=>Math.round(v*1000)/1000,items=()=>pr.map((p,i)=>({n:p.n,p:+p.p||0,q:cart[i]||0,u:p.u||"pc"})).filter(x=>x.q>0),total=()=>Math.round(items().reduce((a,x)=>a+x.p*x.q,0)*100)/100;
+  const upd=i=>{document.querySelectorAll(`.qv[data-i="${i}"]`).forEach(e=>e.textContent=cart[i]?cart[i]+" "+(pr[i].u||"pc"):"0");const n=items().length;$("#cb").style.display=n?"flex":"none";$("#ct").textContent=n+" item • ₹"+total()};
+  document.querySelectorAll(".pl").forEach(x=>x.onclick=()=>{const i=+x.dataset.i,s=st(pr[i]);cart[i]=Math.min(s.m,rd((cart[i]||0)+s.s));upd(i)});
+  document.querySelectorAll(".mn").forEach(x=>x.onclick=()=>{const i=+x.dataset.i,s=st(pr[i]);cart[i]=Math.max(0,rd((cart[i]||0)-s.s));upd(i)});
+  $("#go").onclick=()=>{$("#co").style.display="flex";$("#cc").innerHTML=`<h2>Apna order do</h2><div class="small">${items().map(x=>esc(x.n)+" — "+IQ(x)).join("<br>")}</div><p><b>Total: ₹${total()}</b> (delivery ka charge shop batayega)</p><div id="cm" class="msg"></div>
+  <input id="on" placeholder="Aapka naam *" maxlength="60"><input id="op" type="tel" placeholder="Mobile number *" maxlength="15"><input id="oa" placeholder="Delivery address *" maxlength="200"><input id="oz" placeholder="Note (optional)" maxlength="100">
+  <div class="row"><button class="g" id="cx">Wapas</button><button class="o" id="ok">Order bhejo</button></div>`;
+    $("#cx").onclick=()=>$("#co").style.display="none";
+    $("#ok").onclick=async()=>{const n=$("#on").value.trim(),p=$("#op").value.replace(/\D/g,""),a=$("#oa").value.trim(),m=t=>{const e=$("#cm");e.textContent=t;e.style.display="block"};
+      if(!n||p.length<10||!a)return m("Naam, 10 digit mobile aur address zaroori hai");
+      const o={items:items(),total:total(),name:n,phone:p,address:a,note:$("#oz").value.trim(),status:"new",createdAt:serverTimestamp()};
+      try{$("#ok").disabled=true;const r=await addDoc(collection(db,"businesses",slug,"orders"),o);try{localStorage.setItem(K,JSON.stringify([r.id,...ids()].slice(0,10)))}catch(e){}watch(r.id);
+        const t=`Naya order (#${r.id.slice(0,6)})\n${o.items.map(x=>x.n+" "+IQ(x)).join("\n")}\nTotal: ₹${o.total}\nNaam: ${n}\nMobile: ${p}\nAddress: ${a}`;
+        $("#cc").innerHTML=`<h2>✅ Order mil gaya!</h2><p>Shop aapko jaldi call karega. Order ID: <b>#${r.id.slice(0,6)}</b></p>${wa?`<a class="btn" style="width:100%" href="${esc(wa)}?text=${encodeURIComponent(t)}">💬 WhatsApp par bhi bhejo</a>`:""}<button class="o" id="mo" style="width:100%;margin-top:8px">📦 Mera order status dekho</button><button class="g" id="cl" style="width:100%;margin-top:8px">Band karo</button>`;
+        for(const k in cart)delete cart[k];pr.forEach((_,i)=>upd(i));$("#cl").onclick=()=>$("#co").style.display="none";$("#mo").onclick=()=>{$("#co").style.display="none";show("vo")};
+      }catch(e){$("#ok").disabled=false;m("Order nahi gaya, dobara try karo ("+e.code+")")}};
+  };
+}
+
+// ---------- Auth ----------
+function renderAuth(){
+  root.innerHTML=`<div class="top"><b>Vikaa<span>Tech</span></b></div><div class="w"><div class="card"><h2>Free Business Page banao</h2><div id="msg" class="msg"></div>
+  <button id="gg" style="width:100%">Continue with Google</button><p class="small" style="text-align:center">ya email se</p>
+  <input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Password (min 6)">
+  <div class="row"><button id="li">Login</button><button class="o" id="su">Sign up</button></div>
+  <p><a href="#" id="fp" class="small">Password bhool gaye?</a></p></div></div>`;
+  const run=async f=>{try{await f()}catch(e){msg(e.code?.replace("auth/","").replace(/-/g," ")||e.message)}};
+  $("#gg").onclick=()=>run(()=>signInWithPopup(auth,new GoogleAuthProvider()));
+  $("#li").onclick=()=>run(()=>signInWithEmailAndPassword(auth,$("#em").value,$("#pw").value));
+  $("#su").onclick=()=>run(()=>createUserWithEmailAndPassword(auth,$("#em").value,$("#pw").value));
+  $("#fp").onclick=e=>{e.preventDefault();run(async()=>{await sendPasswordResetEmail(auth,$("#em").value);msg("Reset email bhej diya",1)})};
+}
+
+// ---------- Dashboard ----------
+async function renderDash(user){
+  const q=await getDocs(query(collection(db,"businesses"),where("ownerUid","==",user.uid),limit(1)));
+  let slug=q.empty?null:q.docs[0].id,tab="info",unsub=null,pend=null;
+  const b=q.empty?{status:"active",visits:0,open:"09:00",close:"21:00",category:CATS[0],plan:"basic"}:q.docs[0].data();
+  b.links=b.links||[];b.products=b.products||[];
+  const PL=await getPlans(),P=()=>PL[pk(b,PL)],U=()=>canU(PL,pk(b,PL)),PK=()=>Object.keys(PL).sort((p,q)=>PL[p].price-PL[q].price);
+  const F=(k,l,t)=>`<label>${l}</label><input data-f="${k}" type="${t||"text"}" value="${esc(b[k])}">`;
+  const IMG=(k,l,mx)=>`<label>${l}</label><div class="prev" style="${bg(b[k])}"></div><input type="file" accept="image/*" class="fi" data-k="${k}" data-mx="${mx}"><button class="g dv" data-k="${k}" data-mx="${mx}">📁 Google Drive se chuno</button>`;
+  const lock=t=>`<h2>🔒 ${t}</h2><p class="small">Ye feature aapke <b>${esc(P().name)}</b> plan me nahi hai. Upgrade ke liye "⭐ Plan" tab dekho.</p>`;
+  const T={
+    info:()=>`${slug?"":`<label>Page URL (permanent) *</label><input id="slug" placeholder="rk-sweets" value="${esc(slugify(b.name||""))}">`}${F("name","Business name *")}<label>Category</label><select data-f="category">${CATS.map(c=>`<option ${c===b.category?"selected":""}>${c}</option>`).join("")}</select>${F("owner","Owner name")}${F("mobile","Mobile","tel")}${F("whatsapp","WhatsApp (91XXXXXXXXXX)","tel")}${F("address","Address")}<div class="row"><div>${F("open","Opens","time")}</div><div>${F("close","Closes","time")}</div></div>${F("maps","Google Maps link (optional)")}<label>Short description</label><textarea data-f="description" rows="3" maxlength="300">${esc(b.description)}</textarea>${IMG("logo","Logo",240)}${IMG("banner","Cover photo",900)}`,
+    links:()=>`<h2>Links (${b.links.length}/${P().links})</h2>${b.links.map((l,i)=>`<div class="link"><input type="checkbox" class="en" data-i="${i}" ${l.enabled?"checked":""} style="width:auto"><select class="lt" data-i="${i}">${LTYPES.map(t=>`<option ${t===l.type?"selected":""}>${t}</option>`).join("")}</select><input class="lu" data-i="${i}" value="${esc(l.url)}" placeholder="https://…"><button class="g up" data-i="${i}">↑</button><button class="r rm" data-i="${i}">✕</button></div>`).join("")}${b.links.length<P().links?'<button class="g" id="al">+ Add link</button>':'<p class="small">Links ki limit poori. Upgrade karo.</p>'}`,
+    prod:()=>!P().products?lock("Products"):`<h2>Products (${b.products.length}/${P().products})</h2>${b.products.map((p,i)=>`<div class="pi"><div class="prev" style="${bg(p.img)}"></div><div><b>${esc(p.n)}</b> ${p.p?"₹"+esc(p.p)+(U()?" / "+UL(p):""):""}<br><span class="small">${esc(p.d)}</span></div><button class="r rp" data-i="${i}">✕</button></div>`).join("")}${b.products.length<P().products?`<h2 style="margin-top:14px">Naya item</h2><input id="pn" placeholder="Name *">${U()?`<label>Bikri ki unit</label><select id="pu"><option value="pc">Piece (pc)</option><option value="kg">Kilogram (kg)</option><option value="g">Gram (g)</option></select>`:""}<input id="pp" placeholder="Price (₹ per unit)" inputmode="decimal"><input id="pd" placeholder="Chhota description"><label>Photo crop</label><select id="pc"><option value="sq">Square (best)</option><option value="wd">Wide 4:3</option><option value="org">Original ratio</option></select><input type="file" id="pi" accept="image/*"><button class="g" id="pdv">📁 Google Drive se chuno${pend?" ✔":""}</button><button class="o" id="ap" style="width:100%;margin-top:8px">+ Add item</button><p class="small">Photo apne aap chhoti (WebP) ho jati hai taaki page fast khule.</p>`:'<p class="small">Products ki limit poori.</p>'}`,
+    pay:()=>!P().upi?lock("UPI Payment"):`<h2>UPI Payment</h2>${F("upi","UPI ID (e.g. shop@upi)")}<p class="small">Page par UPI QR aur Pay Now button milega.</p>`,
+    orders:()=>`<h2>📦 Customer Orders</h2><div id="ol" class="small">Loading…</div>`,
+    nfc:()=>!slug?'<p class="small">Pehle page save karo.</p>':`<h2>QR & NFC Card</h2><label>NFC card URL (hamesha same rehta hai)</label><input readonly id="pu" value="${BASE_URL}/shop/${slug}?src=nfc"><div id="qr"></div>
+    <div class="row"><button id="cp">Copy URL</button><button class="g" id="dq">QR PNG</button></div><div class="row" style="margin-top:8px"><button class="g" id="pq">🖨 Print QR poster</button><a class="btn g" target="_blank" href="/shop/${slug}">Preview</a></div>
+    <button class="o" id="nfc" style="width:100%;margin-top:12px">📲 NFC card me likho (Android Chrome)</button>
+    <p class="small">Card phone ke peeche lagao, "Card ready" aane tak hatao mat. iPhone: free "NFC Tools" app → Write → URL. Logo/links badalne par card same chalta hai.</p>
+    <p class="small">👁 Visits: ${b.visits||0} • NFC: ${b.nfcVisits||0} • QR: ${b.qrVisits||0}</p>`,
+    plan:()=>`<h2>⭐ Aapka Plan: ${esc(P().name)}</h2>${b.expiresAt?`<p class="small">Valid till: ${esc(b.expiresAt)}</p>`:""}<table class="pt"><tr><th></th>${PK().map(k=>`<th>${esc(PL[k].name)}</th>`).join("")}</tr>
+    ${[["Price (₹)",k=>PL[k].price],["Saal",k=>PL[k].years],["Links",k=>PL[k].links],["Products",k=>PL[k].products],["UPI",k=>PL[k].upi?"✔":"✖"],["Orders",k=>PL[k].orders?"✔":"✖"]].map(([l,f])=>`<tr><td>${l}</td>${PK().map(k=>`<td>${f(k)}</td>`).join("")}</tr>`).join("")}</table>
+    ${SUPPORT_WA?`<a class="btn o" style="width:100%;margin-top:12px" href="https://wa.me/${SUPPORT_WA}?text=${encodeURIComponent("Plan upgrade chahiye: "+(b.name||"")+" /shop/"+(slug||""))}">💬 Upgrade ke liye contact karo</a>`:'<p class="small">Upgrade ke liye VikaaTech se sampark karo.</p>'}`
+  };
+  const stB={new:[["accepted","✅ Accept"],["cancelled","✖ Cancel"]],accepted:[["out","🚚 Delivery ke liye nikla"],["cancelled","✖ Cancel"]],out:[["delivered","📦 Delivered"]]};
+  const draw=()=>{
+    if(unsub){unsub();unsub=null}
+    const tabs=[["info","🏪 Info"],["links","🔗 Links"],["prod","🛍 Products"],["pay","💳 UPI"]];if(P().orders&&slug)tabs.push(["orders","📦 Orders"]);tabs.push(["nfc","📲 QR/NFC"],["plan","⭐ Plan"]);
+    const nav=`<nav class="sn">${tabs.map(([k,l])=>{const[ic,...tx]=l.split(" ");return`<button class="tb${k===tab?" act":""}" data-t="${k}"><i>${ic}</i>${tx.join(" ")}</button>`}).join("")}</nav>`;
+    const stats=[["Plan",P().name],["Page",slug?"🟢 Live":"📝 Draft"],["Links",b.links.length+"/"+P().links],...(P().products?[["Products",b.products.length+"/"+P().products]]:[])];
+    root.innerHTML=`<div class="dash"><div class="top"><div class="nm">${esc(b.name||"Naya Page")}<small>Vikaa<span style="color:#fdba74">Tech</span> Dashboard</small></div>${slug?`<a class="btn" href="${BASE_URL}/shop/${slug}" target="_blank">👁 Page</a>`:""}<button id="lo">Logout</button></div><div class="w"><div id="msg" class="msg"></div>
+    <div class="stats">${stats.map(([k,v])=>`<div class="st"><small>${k}</small><b>${esc(v)}</b></div>`).join("")}</div>
+    ${tab==="prod"?`<div class="card"><label style="margin:0"><input type="checkbox" id="dsv" style="width:auto" ${drvOn?"checked":""}> ☁️ Product photos mere Google Drive me save karo</label><p class="small" style="margin:6px 0 0">Tick karne par nayi product photos aapke Drive ke <b>VikaaTech Photos</b> folder me jayengi (link se dikhengi). Band rakho to photos chhoti hokar Firebase me jayengi. Logo aur banner hamesha Firebase me rehte hain.</p></div>`:""}<div class="card">${T[tab]()}</div>${tab==="orders"||tab==="plan"?"":'<button class="o" id="sv" style="width:100%">💾 Save Page</button>'}</div>${nav}</div>`;
+    $("#lo").onclick=()=>signOut(auth);
+    document.querySelectorAll(".tb").forEach(x=>x.onclick=()=>{tab=x.dataset.t;draw()});
+    document.querySelectorAll("[data-f]").forEach(e=>e.oninput=()=>b[e.dataset.f]=e.value.trim());
+    document.querySelectorAll(".fi").forEach(e=>e.onchange=async()=>{if(e.files[0]){b[e.dataset.k]=await shrink(e.files[0],+e.dataset.mx,.72);draw()}});
+    document.querySelectorAll(".dv").forEach(e=>e.onclick=async()=>{try{const f=await driveImg();if(f){b[e.dataset.k]=await shrink(f,+e.dataset.mx,.72);draw()}}catch(x){msg(x.message)}});
+    document.querySelectorAll(".en").forEach(e=>e.onchange=()=>b.links[e.dataset.i].enabled=e.checked);
+    document.querySelectorAll(".lt").forEach(e=>e.onchange=()=>b.links[e.dataset.i].type=e.value);
+    document.querySelectorAll(".lu").forEach(e=>e.oninput=()=>b.links[e.dataset.i].url=e.value.trim());
+    document.querySelectorAll(".rm").forEach(x=>x.onclick=()=>{b.links.splice(x.dataset.i,1);draw()});
+    document.querySelectorAll(".up").forEach(x=>x.onclick=()=>{const i=+x.dataset.i;if(i>0){[b.links[i-1],b.links[i]]=[b.links[i],b.links[i-1]];draw()}});
+    document.querySelectorAll(".rp").forEach(x=>x.onclick=()=>{b.products.splice(x.dataset.i,1);draw()});
+    $("#al")&&($("#al").onclick=()=>{b.links.push({type:LTYPES[0],url:"",enabled:true});draw()});
+    $("#pdv")&&($("#pdv").onclick=async()=>{try{pend=await driveImg();draw()}catch(x){msg(x.message)}});
+    $("#ap")&&($("#ap").onclick=async()=>{const n=$("#pn").value.trim();if(!n)return msg("Item ka naam likho");const f=$("#pi").files[0]||pend,cr=$("#pc").value;pend=null;b.products.push({n:n.slice(0,60),p:$("#pp").value.replace(/[^\d.]/g,"").slice(0,8),u:$("#pu")?$("#pu").value:"pc",d:$("#pd").value.trim().slice(0,80),cr,img:f?await(($("#pi").files[0])?savePhoto:shrink)(f,320,.6,cr):""});draw()});
+    $("#dsv")&&($("#dsv").onchange=async e=>{if(e.target.checked){try{await driveConnect();drvOn=true;msg("Drive connect ho gaya ✔  Ab nayi photos Drive me jayengi",1)}catch(x){drvOn=false;e.target.checked=false;msg(x.message)}}else drvOn=false});
+    $("#sv")&&($("#sv").onclick=save);
+    if(tab==="orders"&&slug){
+      let first=true;unsub=onSnapshot(query(collection(db,"businesses",slug,"orders"),orderBy("createdAt","desc"),limit(50)),s=>{
+        if(!first&&s.docChanges().some(c=>c.type==="added")){navigator.vibrate&&navigator.vibrate(300);msg("🔔 Naya order aaya!",1)}first=false;
+        const el=$("#ol");if(!el)return;
+        el.innerHTML=s.docs.map(d=>{const o=d.data();return `<div class="oc"><b>#${d.id.slice(0,6)}</b> <span class="badge ${o.status==="new"?"off":"on"}">${esc(o.status)}</span><div>${esc(o.name)} • <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a></div><div class="small">${esc(o.address)}${o.note?" • "+esc(o.note):""}</div><div>${(o.items||[]).map(i=>esc(i.n)+" "+IQ(i)).join(", ")}</div><b>₹${o.total}</b>${["new","accepted","out"].includes(o.status)?`<div class="row" style="margin-top:6px"><input class="eta" data-id="${d.id}" placeholder="Kab tak pahunchega? (jaise 30 min)" maxlength="60" value="${esc(o.eta||"")}" style="margin:0"><button class="g es" data-id="${d.id}" style="flex:none">🕒 ETA save</button></div>`:o.eta?`<div class="small">🕒 ${esc(o.eta)}</div>`:""}<div class="row" style="margin-top:6px">${(stB[o.status]||[]).map(([st,l])=>`<button class="os" data-id="${d.id}" data-s="${st}">${l}</button>`).join("")}</div></div>`}).join("")||"Abhi koi order nahi";
+        const etaOf=id=>{const e=document.querySelector('.eta[data-id="'+id+'"]');return e?e.value.trim().slice(0,60):null};
+        document.querySelectorAll(".os").forEach(x=>x.onclick=()=>{const u={status:x.dataset.s},e=etaOf(x.dataset.id);if(e!==null)u.eta=e;updateDoc(doc(db,"businesses",slug,"orders",x.dataset.id),u).catch(e=>msg("Update nahi hua: "+e.code))});
+        document.querySelectorAll(".es").forEach(x=>x.onclick=()=>updateDoc(doc(db,"businesses",slug,"orders",x.dataset.id),{eta:etaOf(x.dataset.id)||""}).then(()=>msg("ETA save ho gaya",1)).catch(e=>msg("Update nahi hua: "+e.code)));
+      },e=>{const el=$("#ol");if(el)el.textContent="Orders load nahi hue: "+e.code});
+    }
+    if(tab==="nfc"&&slug){
+      const u=`${BASE_URL}/shop/${slug}?src=qr`;new QRCode($("#qr"),{text:u,width:200,height:200});
+      $("#cp").onclick=()=>navigator.clipboard.writeText($("#pu").value).then(()=>msg("URL copy ho gaya",1));
+      $("#dq").onclick=()=>{const a=document.createElement("a");a.download=slug+"-qr.png";a.href=$("#qr canvas").toDataURL("image/png");a.click()};
+      $("#pq").onclick=()=>{const w=open("","_blank");w.document.write(`<body style="font-family:sans-serif;text-align:center;padding:40px"><h1>${esc(b.name)}</h1><img src="${$("#qr canvas").toDataURL()}" width="360"><h2>Scan karo ya NFC card tap karo</h2><p>${BASE_URL}/shop/${slug}</p></body>`);w.document.close();w.onload=()=>w.print();setTimeout(()=>w.print(),500)};
+      $("#nfc").onclick=async()=>{if(!("NDEFReader" in window))return msg("Is browser me NFC write support nahi. Android Chrome (HTTPS) ya NFC Tools app use karo.");
+        try{msg("Card phone ke peeche lagao…",1);await new NDEFReader().write({records:[{recordType:"url",data:$("#pu").value}]});msg("✔ Card ready! Ab kisi phone se tap karke test karo.",1)}catch(e){msg("NFC error: "+(e.message||e.name))}};
+    }
+  };
+  async function save(){
+    const L=P();
+    if(!b.name)return msg("Business name zaroori hai");
+    if(L.upi&&b.upi&&!/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(b.upi))return msg("UPI ID sahi format me likho (name@bank)");
+    if(b.maps&&!/^https?:\/\//i.test(b.maps))return msg("Maps link http(s) se shuru ho");
+    const d={};["name","category","owner","mobile","whatsapp","address","open","close","maps","description","logo","banner"].forEach(k=>d[k]=b[k]||"");
+    d.upi=L.upi?(b.upi||""):"";
+    d.links=b.links.filter(l=>l.url&&/^(https?:\/\/|tel:|mailto:)/i.test(l.url));d.products=b.products;
+    if(d.links.length>L.links)return msg("Is plan me sirf "+L.links+" links allowed hain");
+    if(d.products.length>L.products)return msg("Is plan me sirf "+L.products+" products allowed hain");
+    if(JSON.stringify(d).length>800000)return msg("Images bahut bhaari hain, kuch photos kam karo");
+    try{
+      if(!slug){const s=slugify($("#slug")?.value||d.name);if(s.length<3)return msg("URL kam se kam 3 characters ka ho");
+        if((await getDoc(doc(db,"businesses",s))).exists())return msg("Ye URL le liya gaya hai, doosra try karo");
+        await setDoc(doc(db,"businesses",s),{...d,ownerUid:user.uid,status:"active",visits:0,plan:"basic",createdAt:serverTimestamp()});slug=s;
+      }else await updateDoc(doc(db,"businesses",slug),d);
+      draw();msg("Saved ✔  Page: "+BASE_URL+"/shop/"+slug,1);
+    }catch(e){msg("Save nahi hua: "+e.code)}
+  }
+  draw();
+}
+
+const pub=shopSlug();
+if(pub)renderPublic(pub);else onAuthStateChanged(auth,u=>u?renderDash(u):renderAuth());
+</script>
+</body>
+</html>

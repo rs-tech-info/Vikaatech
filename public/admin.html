@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>VikaaTech Admin</title>
+<style>
+:root{--b:#1d4ed8;--bd:#1e3a8a;--o:#f97316;--bg:#f1f5f9;--c:#fff;--t:#0f172a;--m:#64748b;--l:#e2e8f0}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1220;--c:#131c2e;--t:#e8eefc;--m:#94a3b8;--l:#26324a}}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--t)}
+.w{max-width:760px;margin:0 auto;padding:14px}
+.card{background:var(--c);border:1px solid var(--l);border-radius:14px;padding:14px;margin-bottom:12px}
+h2{font-size:18px;margin:0 0 10px}
+input,select,textarea{width:100%;padding:10px;margin:4px 0 10px;border:1px solid var(--l);border-radius:10px;background:var(--bg);color:var(--t);font:inherit}
+label{font-size:13px;color:var(--m)}
+button,.btn{background:var(--b);color:#fff;border:0;padding:10px 14px;border-radius:10px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block}
+.o{background:var(--o)}.g{background:var(--l);color:var(--t)}.r{background:#dc2626}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+.top{background:var(--bd);color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.top b span{color:var(--o)}.top button{flex:none;padding:7px 11px}
+.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button{flex:1}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.stat{background:var(--c);border:1px solid var(--l);border-radius:12px;padding:10px;text-align:center}.stat b{font-size:20px;display:block}.stat span{font-size:11px;color:var(--m)}
+.item{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--l)}.item:last-child{border:0}
+.pill{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--l);margin-left:4px}
+.pill.active{background:#dcfce7;color:#166534}.pill.suspended{background:#fee2e2;color:#991b1b}.pill.pending{background:#fef3c7;color:#92400e}
+.link{display:flex;gap:6px;align-items:center;margin-bottom:6px}.link>*{margin:0}.link button{flex:none;padding:8px 10px}
+.msg{padding:10px;border-radius:10px;background:#fee2e2;color:#991b1b;margin-bottom:10px;display:none}.msg.ok{background:#dcfce7;color:#166534}
+.small{font-size:12px;color:var(--m)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,signInWithPopup,GoogleAuthProvider,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,getDoc,updateDoc,deleteDoc,collection,getDocs,addDoc,setDoc,collectionGroup,query,where,orderBy,limit,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// ====== APNA FIREBASE CONFIG (index.html wala hi) ======
+const firebaseConfig={apiKey:"AIzaSyD8G0mZYv76GbtJUth_bS_sL2h7Wza098U",authDomain:"vikaatech-7a6c8.firebaseapp.com",projectId:"vikaatech-7a6c8",storageBucket:"vikaatech-7a6c8.firebasestorage.app",messagingSenderId:"893622934173",appId:"1:893622934173:web:d83be7ba30ca7e47c3d274"};
+// =======================================================
+
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+const $=s=>document.querySelector(s),root=$("#app");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const CATS=["Retail Shop","Restaurant / Sweet Shop","Clinic","Salon","Gym","Coaching Centre","Hotel","School","Service Provider","Other"];
+const LTYPES=["Google Review","WhatsApp","Instagram","Facebook","YouTube","Website","Google Maps","Phone Call","Email","UPI Payment","Product Catalogue","Menu","Online Order","Other"];
+const FIELDS=[["name","Business name"],["owner","Owner name"],["mobile","Mobile"],["whatsapp","WhatsApp (91XXXXXXXXXX)"],["address","Address"],["open","Opens","time"],["close","Closes","time"],["expiresAt","Plan expiry","date"],["maps","Google Maps link"],];
+const msg=(t,ok)=>{const m=$("#msg");if(m){m.textContent=t;m.className="msg"+(ok?" ok":"");m.style.display="block";scrollTo(0,0)}};
+let me,all=[],filt={q:"",s:"all"};
+
+async function log(action,slug,extra){try{await addDoc(collection(db,"auditLogs"),{adminUid:me.uid,adminEmail:me.email||"",action,slug:slug||"",extra:extra||"",at:serverTimestamp()})}catch(e){}}
+
+function login(note){
+  root.innerHTML=`<div class="top"><b>Vikaa<span>Tech</span> Admin</b></div><div class="w"><div class="card"><h2>Admin Login</h2>${note?`<div class="msg" style="display:block">${esc(note)}</div>`:""}<div id="msg" class="msg"></div>
+  <button id="gg" style="width:100%">Continue with Google</button><p class="small" style="text-align:center">ya email se</p>
+  <input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Password"><button id="li" style="width:100%">Login</button></div></div>`;
+  const run=async f=>{try{await f()}catch(e){msg(e.code||e.message)}};
+  $("#gg").onclick=()=>run(()=>signInWithPopup(auth,new GoogleAuthProvider()));
+  $("#li").onclick=()=>run(()=>signInWithEmailAndPassword(auth,$("#em").value,$("#pw").value));
+}
+
+async function load(){const s=await getDocs(collection(db,"businesses"));all=s.docs.map(d=>({id:d.id,...d.data()}))}
+
+function shell(inner,tab){
+  root.innerHTML=`<div class="top"><b>Vikaa<span>Tech</span> Admin</b><button class="g" id="lo">Logout</button></div><div class="w"><div id="msg" class="msg"></div>
+  <div class="tabs"><button class="${tab==="shops"?"":"g"}" id="t1">Shops</button><button class="${tab==="orders"?"":"g"}" id="t3">Orders</button><button class="${tab==="plans"?"":"g"}" id="t4">Plans</button><button class="${tab==="website"?"":"g"}" id="t5">Website</button><button class="${tab==="logs"?"":"g"}" id="t2">Logs</button></div>${inner}</div>`;
+  $("#lo").onclick=()=>signOut(auth);$("#t1").onclick=list;$("#t2").onclick=logs;$("#t3").onclick=orders;$("#t4").onclick=plans;$("#t5").onclick=website;
+}
+
+async function list(){
+  if(!all.length)await load();
+  const v=all.reduce((a,b)=>a+(b.visits||0),0),c=s=>all.filter(b=>b.status===s).length;
+  const rows=all.filter(b=>(filt.s==="all"||b.status===filt.s)&&(!filt.q||[b.name,b.owner,b.mobile,b.id].join(" ").toLowerCase().includes(filt.q.toLowerCase())));
+  shell(`<div class="stats"><div class="stat"><b>${all.length}</b><span>Total</span></div><div class="stat"><b>${c("active")}</b><span>Active</span></div><div class="stat"><b>${c("suspended")}</b><span>Suspended</span></div><div class="stat"><b>${v}</b><span>Visits</span></div></div>
+  <div class="card"><div class="row"><input id="q" placeholder="Search name / owner / mobile / url" value="${esc(filt.q)}"><select id="fs" style="max-width:130px">${["all","active","pending","suspended"].map(s=>`<option ${s===filt.s?"selected":""}>${s}</option>`).join("")}</select></div>
+  ${rows.map(b=>`<div class="item"><div><b>${esc(b.name)}</b><span class="pill ${esc(b.status)}">${esc(b.status)}</span><span class="pill">${esc(b.plan||"basic")}</span><div class="small">/shop/${esc(b.id)} • ${esc(b.owner)} • 👁 ${b.visits||0}</div></div><button data-id="${esc(b.id)}" class="ed">Manage</button></div>`).join("")||'<p class="small">Koi shop nahi mili</p>'}</div>`,"shops");
+  $("#q").oninput=e=>{filt.q=e.target.value;const p=e.target.selectionStart;list().then(()=>{const q=$("#q");q.focus();q.setSelectionRange(p,p)})};
+  $("#fs").onchange=e=>{filt.s=e.target.value;list()};
+  document.querySelectorAll(".ed").forEach(x=>x.onclick=()=>edit(x.dataset.id));
+}
+
+async function logs(){
+  shell('<div class="card"><h2>Recent actions</h2><div id="lg">Loading…</div></div>',"logs");
+  try{const s=await getDocs(query(collection(db,"auditLogs"),orderBy("at","desc"),limit(50)));
+    $("#lg").innerHTML=s.docs.map(d=>{const x=d.data();return `<div class="item"><div><b>${esc(x.action)}</b> <span class="small">${esc(x.slug)} ${esc(x.extra)}</span><div class="small">${esc(x.adminEmail)} • ${x.at?x.at.toDate().toLocaleString():""}</div></div></div>`}).join("")||"Koi log nahi"}
+  catch(e){$("#lg").textContent="Load nahi hua: "+e.code}
+}
+
+function edit(id){
+  const b=JSON.parse(JSON.stringify(all.find(x=>x.id===id)));b.links=b.links||[];
+  const draw=()=>{
+    shell(`<div class="card"><div class="row"><button class="g" id="bk">← Back</button><a class="btn g" target="_blank" href="/shop/${esc(id)}">Public page</a></div></div>
+    <div class="card"><h2>${esc(b.name)} <span class="small">/shop/${esc(id)}</span></h2>
+    <div class="row"><div><label>Status</label><select id="st">${["active","pending","suspended"].map(s=>`<option ${s===b.status?"selected":""}>${s}</option>`).join("")}</select></div>
+    <div><label>Plan</label><select id="pl">${[...new Set([...Object.keys(planCfg),b.plan||"basic"])].map(s=>`<option value="${esc(s)}" ${s===(b.plan||"basic")?"selected":""}>${esc(s)}${planCfg[s]?" – "+esc(planCfg[s].name):" (deleted)"}</option>`).join("")}</select></div></div>
+    <label>Category</label><select id="cat">${CATS.map(c=>`<option ${c===b.category?"selected":""}>${c}</option>`).join("")}</select>
+    ${FIELDS.map(([k,l,t])=>`<label>${l}</label><input data-f="${k}" type="${t||"text"}" value="${esc(b[k])}">`).join("")}
+    <label>Description</label><textarea data-f="description" rows="3">${esc(b.description)}</textarea></div>
+    <div class="card"><h2>Links (WhatsApp, Instagram, Review…)</h2>${b.links.map((l,i)=>`<div class="link"><input type="checkbox" class="en" data-i="${i}" ${l.enabled?"checked":""} style="width:auto"><select class="lt" data-i="${i}">${LTYPES.map(t=>`<option ${t===l.type?"selected":""}>${t}</option>`).join("")}</select><input class="lu" data-i="${i}" value="${esc(l.url)}" placeholder="https://…"><button class="g up" data-i="${i}">↑</button><button class="r rm" data-i="${i}">✕</button></div>`).join("")}<button class="g" id="al">+ Add link</button></div>
+    <button class="o" id="sv" style="width:100%">Save changes</button>
+    <div class="card" style="margin-top:12px"><h2>Danger zone</h2><button class="r" id="dl">Delete this business permanently</button></div>`,"shops");
+    $("#bk").onclick=list;
+    const rd=()=>{b.status=$("#st").value;b.plan=$("#pl").value;b.category=$("#cat").value;document.querySelectorAll("[data-f]").forEach(e=>b[e.dataset.f]=e.value.trim());
+      document.querySelectorAll(".en").forEach(e=>b.links[e.dataset.i].enabled=e.checked);document.querySelectorAll(".lt").forEach(e=>b.links[e.dataset.i].type=e.value);document.querySelectorAll(".lu").forEach(e=>b.links[e.dataset.i].url=e.value.trim())};
+    $("#al").onclick=()=>{rd();b.links.push({type:LTYPES[0],url:"",enabled:true});draw()};
+    document.querySelectorAll(".rm").forEach(x=>x.onclick=()=>{rd();b.links.splice(x.dataset.i,1);draw()});
+    document.querySelectorAll(".up").forEach(x=>x.onclick=()=>{rd();const i=+x.dataset.i;if(i>0){[b.links[i-1],b.links[i]]=[b.links[i],b.links[i-1]];draw()}});
+    $("#sv").onclick=async()=>{rd();
+      if(!b.name)return msg("Name zaroori hai");
+      if(b.maps&&!/^https?:\/\//i.test(b.maps))return msg("maps valid http(s) link ho");
+      const d={};["name","owner","mobile","whatsapp","address","open","close","maps","description","category","status","plan","expiresAt"].forEach(k=>d[k]=b[k]||"");
+      d.links=b.links.filter(l=>l.url);
+      try{const old=all.find(x=>x.id===id).status;await updateDoc(doc(db,"businesses",id),d);Object.assign(all.find(x=>x.id===id),d);
+        await log(old!==d.status?"status "+old+"→"+d.status:"edit",id);msg("Saved ✔",1)}catch(e){msg("Save nahi hua: "+e.code)}};
+    $("#dl").onclick=async()=>{if(prompt("Delete confirm karne ke liye URL type karo: "+id)!==id)return;
+      try{await deleteDoc(doc(db,"businesses",id));all=all.filter(x=>x.id!==id);await log("delete",id);list()}catch(e){msg("Delete nahi hua: "+e.code)}};
+  };
+  draw();
+}
+
+const PDEF={basic:{name:"Basic Card",price:1500,years:1,links:2,products:0,upi:false,orders:false},premium:{name:"Premium",price:2500,years:1,links:5,products:2,upi:true,orders:true,popular:true},business:{name:"Business",price:4000,years:3,links:10,products:10,upi:true,orders:true,units:true}};
+let planCfg=PDEF;
+async function ensurePlans(){try{const s=await getDoc(doc(db,"config","plans"));if(!s.exists())await setDoc(doc(db,"config","plans"),PDEF);else planCfg=s.data()}catch(e){}}
+async function plans(){
+  let s;try{s=await getDoc(doc(db,"config","plans"))}catch(e){}
+  const PC=JSON.parse(JSON.stringify(s&&s.exists()?s.data():PDEF));
+  const NF=[["price","Price ₹"],["years","Saal"],["links","Max links"],["products","Max products"]];
+  const rd=()=>document.querySelectorAll("[data-k][data-f]").forEach(e=>{const k=e.dataset.k,f=e.dataset.f;if(!PC[k])return;PC[k][f]=e.type==="checkbox"?e.checked:e.type==="number"?(+e.value||0):e.value});
+  const draw=()=>{
+    shell(`<div class="card"><h2>Plans & Prices</h2>${Object.keys(PC).map(k=>`<div class="card"><div class="row"><b>${esc(k)}${k==="basic"?' <span class="small">(default plan, delete nahi hota)</span>':""}</b>${k==="basic"?"":`<button class="r dp" data-k="${esc(k)}" style="flex:none">🗑 Delete</button>`}</div><label>Naam</label><input data-k="${esc(k)}" data-f="name" value="${esc(PC[k].name)}">${NF.map(([f,l])=>`<label>${l}</label><input type="number" min="0" data-k="${esc(k)}" data-f="${f}" value="${+PC[k][f]||0}">`).join("")}<label><input type="checkbox" style="width:auto" data-k="${esc(k)}" data-f="upi" ${PC[k].upi?"checked":""}> UPI allowed</label><label><input type="checkbox" style="width:auto" data-k="${esc(k)}" data-f="orders" ${PC[k].orders?"checked":""}> Customer orders allowed</label><label><input type="checkbox" style="width:auto" data-k="${esc(k)}" data-f="units" ${(PC[k].units===undefined?k==="business":PC[k].units)?"checked":""}> Products me kg / gram / pc unit allowed</label><label><input type="checkbox" style="width:auto" data-k="${esc(k)}" data-f="popular" ${PC[k].popular?"checked":""}> Website par ⭐ Popular tag</label><label><input type="checkbox" style="width:auto" data-k="${esc(k)}" data-f="hide" ${PC[k].hide?"checked":""}> Website par ye plan chhupao</label></div>`).join("")}
+    <div class="card"><h2>➕ Naya plan</h2><label>Plan ID (chhote letters, numbers, - _ ; baad me badal nahi sakte)</label><input id="nk" placeholder="gold" maxlength="20"><button class="g" id="np" style="width:100%">+ Plan jodo</button></div>
+    <button class="o" id="sp" style="width:100%">Save plans</button><p class="small">Naya plan ya badlav Save dabane ke baad hi lagu hota hai. Limits turant lagu hoti hain (rules bhi yahi padhte hain). Jis plan par shops hain use delete nahi kar sakte; pehle un shops ka plan badlo.</p></div>`,"plans");
+    $("#np").onclick=()=>{rd();const k=$("#nk").value.trim().toLowerCase();
+      if(!/^[a-z0-9_-]{2,20}$/.test(k))return msg("Plan ID 2-20 chars: a-z, 0-9, - ya _");
+      if(PC[k])return msg("Ye plan ID pehle se hai");
+      PC[k]={name:k,price:0,years:1,links:2,products:0,upi:false,orders:false,units:false,popular:false,hide:false};draw();msg("Plan jud gaya. Details bharo aur Save plans dabao",1)};
+    document.querySelectorAll(".dp").forEach(x=>x.onclick=async()=>{rd();const k=x.dataset.k;
+      try{const u=await getDocs(query(collection(db,"businesses"),where("plan","==",k),limit(1)));if(!u.empty)return msg("Is plan par shops hain (jaise "+u.docs[0].id+"). Pehle unka plan badlo.")}catch(e){return msg("Check nahi hua: "+e.code)}
+      if(!confirm("Plan '"+k+"' delete karein? (Save plans dabane par pakka hoga)"))return;delete PC[k];draw()});
+    $("#sp").onclick=async()=>{rd();
+      if(!PC.basic)return msg("'basic' plan hona zaroori hai");
+      for(const k in PC){if(!String(PC[k].name||"").trim())return msg("Plan '"+k+"' ka naam likho");for(const [f] of NF)if(PC[k][f]<0)return msg("Plan '"+k+"': negative value nahi chalegi")}
+      try{await setDoc(doc(db,"config","plans"),PC);planCfg=JSON.parse(JSON.stringify(PC));await log("plans update");msg("Saved ✔",1)}catch(e){msg("Save nahi hua: "+e.code)}};
+  };
+  draw();
+}
+
+const SDEF={headline:"Aapki dukaan, ab *ek scan* par",sub:"Customer QR scan ya NFC card tap kare aur aapka call, WhatsApp, Google review, products, UPI payment aur order sab ek hi page par mil jaye.",whatsapp:"919193238838",phone:"",address:"154, D Block, Sector 63, Noida, Uttar Pradesh",examples:"",testimonials:""};
+async function website(){
+  let S={...SDEF};try{const s=await getDoc(doc(db,"config","site"));if(s.exists())S={...SDEF,...s.data()}}catch(e){}
+  shell(`<div class="card"><h2>Website details</h2><p class="small">Yahan badlo, website (vikaatech.in) par turant dikhega. Plans ka price Plans tab se aata hai.</p>
+  <label>Headline (*...* ke beech ka hissa orange dikhega)</label><input data-s="headline" maxlength="80" value="${esc(S.headline)}">
+  <label>Headline ke neeche ki line</label><textarea data-s="sub" rows="3" maxlength="260">${esc(S.sub)}</textarea>
+  <label>WhatsApp number (91XXXXXXXXXX)</label><input data-s="whatsapp" type="tel" value="${esc(S.whatsapp)}">
+  <label>Call number (optional, khaali chhodo to Call button nahi dikhega)</label><input data-s="phone" type="tel" value="${esc(S.phone)}">
+  <label>Address</label><input data-s="address" maxlength="160" value="${esc(S.address)}">
+  <h2 style="margin-top:14px">Live examples</h2><p class="small">Har line: Naam | Category | Link. Link <b>/shop/slug</b> ya poora https:// ho. Khaali = section website par nahi dikhega.</p>
+  <textarea data-s="examples" rows="4" placeholder="Sharma Sweets | Sweet Shop | /shop/sharma-sweets">${esc(S.examples)}</textarea>
+  <h2 style="margin-top:14px">Testimonials</h2><p class="small">Har line: Naam | Business | Unka asli feedback. Sirf asli customers ka feedback likho.</p>
+  <textarea data-s="testimonials" rows="4" placeholder="Ramesh | Sharma Sweets | Page se roz 10 naye orders aate hain.">${esc(S.testimonials)}</textarea>
+  <button class="o" id="ss" style="width:100%;margin-top:6px">Save website details</button>
+  <a class="btn g" href="/" target="_blank" style="width:100%;margin-top:8px;text-align:center">Website dekho</a></div>`,"website");
+  $("#ss").onclick=async()=>{const o={};document.querySelectorAll("[data-s]").forEach(e=>o[e.dataset.s]=e.value.trim());
+    let w=(o.whatsapp||"").replace(/\D/g,"");if(w.length===10)w="91"+w;
+    if(w.length<11||w.length>15)return msg("WhatsApp number sahi likho (jaise 919193238838)");
+    o.whatsapp=w;o.phone=(o.phone||"").replace(/[^\d+]/g,"");
+    if(!o.headline||!o.address)return msg("Headline aur address zaroori hain");
+    try{await setDoc(doc(db,"config","site"),o);await log("website update");msg("Saved ✔  Website par lagu ho gaya",1)}catch(e){msg("Save nahi hua: "+e.code)}};
+}
+async function orders(){
+  shell('<div class="card"><h2>All Orders</h2><div id="ol">Loading…</div></div>',"orders");
+  try{const s=await getDocs(collectionGroup(db,"orders"));const a=s.docs.map(d=>({shop:d.ref.parent.parent.id,...d.data()})).sort((x,y)=>(y.createdAt?.seconds||0)-(x.createdAt?.seconds||0)).slice(0,100);
+    $("#ol").innerHTML=a.map(o=>`<div class="item"><div><b>${esc(o.shop)}</b> <span class="pill">${esc(o.status)}</span><div class="small">${esc(o.name)} • ${esc(o.phone)} • ₹${o.total} • ${o.createdAt?o.createdAt.toDate().toLocaleString():""}</div><div class="small">${esc((o.items||[]).map(i=>i.n+" "+(i.u?i.q+" "+i.u:"× "+i.q)).join(", "))}</div></div></div>`).join("")||"Koi order nahi"}
+  catch(e){$("#ol").textContent="Load nahi hua: "+e.code}
+}
+onAuthStateChanged(auth,async u=>{
+  if(!u)return login();
+  me=u;
+  try{const a=await getDoc(doc(db,"admins",u.uid));
+    if(!a.exists()){await signOut(auth);return login("Ye account admin nahi hai. UID: "+u.uid)}
+    ensurePlans().then(list);
+  }catch(e){login("Check fail: "+e.code)}
+});
+</script>
+</body>
+</html>
